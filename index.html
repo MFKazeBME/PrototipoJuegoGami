@@ -1,0 +1,723 @@
+<!-- Edgar Danyael Arellano Hernandez -->
+<!-- 220448792 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioCapital Hospital · Prototipo del Tablero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a1420;
+  --bg-panel: #111c2e;
+  --bg-elevated: #172338;
+  --ink-pure: #f4ecd8;
+  --ink-muted: #8fa0b8;
+  --ink-dim: #526076;
+  --line: rgba(244, 236, 216, 0.08);
+  --line-strong: rgba(244, 236, 216, 0.18);
+  --accent-gold: #d4a84b;
+  --accent-cyan: #4dd0c9;
+  --accent-coral: #e8705c;
+  --c-urg: #e74c3c;
+  --c-uci: #c0392b;
+  --c-qui: #8e44ad;
+  --c-ima: #3498db;
+  --c-lab: #16a085;
+  --c-reh: #27ae60;
+  --c-man: #f39c12;
+  --c-far: #2980b9;
+  --c-ped: #1e90ae;
+  --c-con: #27ae60;
+  --c-evt: #34495e;
+  --c-opo: #f1c40f;
+  --c-nor: #7f8c8d;
+  --c-tes: #1abc9c;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: var(--bg-deep);
+  color: var(--ink-pure);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(77, 208, 201, 0.08), transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgba(212, 168, 75, 0.06), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(30, 144, 174, 0.04), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 48px 60px;
+}
+
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.brand h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: clamp(32px, 4.5vw, 52px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink-pure);
+}
+
+.brand h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent-cyan);
+}
+
+.brand .tagline {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.05em;
+}
+
+.meta-row { display: flex; gap: 12px; align-items: center; }
+.meta-row .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.meta .label { color: var(--ink-dim); }
+.meta .val { color: var(--ink-pure); }
+
+.stage {
+  display: grid;
+  grid-template-columns: 280px 1fr 340px;
+  gap: 28px;
+  align-items: start;
+}
+
+.panel {
+  background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-elevated) 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 22px 20px;
+  position: relative;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px; right: -1px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-cyan), transparent 60%);
+}
+
+.panel h2 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.legend-group { margin-bottom: 18px; }
+.legend-group:last-child { margin-bottom: 0; }
+
+.legend-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 12px;
+  color: var(--ink-pure);
+}
+
+.swatch {
+  width: 14px; height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.board-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  position: relative;
+}
+
+.board-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  background: radial-gradient(circle, rgba(77, 208, 201, 0.04), transparent 70%);
+  pointer-events: none;
+}
+
+svg.board {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 8px 40px rgba(0, 0, 0, 0.4));
+}
+
+.cell {
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.cell:hover {
+  opacity: 0.85;
+}
+
+.cell.active path {
+  stroke: var(--accent-gold);
+  stroke-width: 2.5;
+}
+
+.hub-outer { fill: var(--bg-panel); stroke: var(--line-strong); stroke-width: 1; }
+.hub-inner { fill: var(--bg-elevated); }
+
+.hub-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  fill: var(--ink-pure);
+}
+.hub-sub {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  fill: var(--accent-cyan);
+}
+.hub-tag {
+  font-family: 'JetBrains Mono', monospace;
+  fill: var(--ink-dim);
+  letter-spacing: 0.15em;
+}
+
+.cell-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 4.5px;
+  font-weight: 700;
+  fill: rgba(255,255,255,0.95);
+  pointer-events: none;
+}
+
+.cell-glyph {
+  font-family: 'Fraunces', serif;
+  font-size: 10px;
+  font-weight: 700;
+  fill: rgba(255,255,255,0.98);
+  pointer-events: none;
+}
+
+.cell-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 3.8px;
+  font-weight: 700;
+  fill: rgba(255,255,255,0.92);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.info {
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+
+.info-empty {
+  color: var(--ink-dim);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 20px 0;
+}
+
+.info-empty strong {
+  color: var(--accent-cyan);
+  font-style: normal;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.info-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.info-chip {
+  width: 44px; height: 44px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 18px;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+.info-title-block .kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.info-title-block h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--ink-pure);
+}
+
+.info-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-pure);
+  margin-bottom: 16px;
+}
+
+.info-section {
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+
+.info-section h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.info-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.info-section li {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  padding: 4px 0;
+  padding-left: 16px;
+  position: relative;
+}
+
+.info-section li::before {
+  content: '▸';
+  color: var(--accent-cyan);
+  position: absolute;
+  left: 0;
+}
+
+.info-section li strong {
+  color: var(--ink-pure);
+  font-weight: 600;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+footer .team { color: var(--accent-gold); }
+
+@media (max-width: 1180px) {
+  .stage { grid-template-columns: 1fr; }
+  .info { min-height: auto; }
+}
+
+@media (max-width: 640px) {
+  .shell { padding: 20px 16px 40px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .meta { align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="eyebrow">Prototipo · Fase 04 · Tablero</span>
+      <h1>BioCapital <em>Hospital</em></h1>
+      <div class="tagline">Gestión biomédica en juego</div>
+    </div>
+    <div class="meta">
+      <div class="meta-row">
+        <span class="dot"></span>
+        <span class="label">EQUIPO</span>
+        <span class="val">Gamificados BSA</span>
+      </div>
+      <div class="meta-row">
+        <span class="label">JUGADORES</span>
+        <span class="val">2–4</span>
+        <span class="label">·</span>
+        <span class="label">DURACIÓN</span>
+        <span class="val">20–30 MIN</span>
+      </div>
+      <div class="meta-row">
+        <span class="label">MODO</span>
+        <span class="val">Híbrido competitivo–cooperativo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <aside class="panel" aria-label="Leyenda">
+      <h2>Leyenda del tablero</h2>
+
+      <div class="legend-group">
+        <div class="legend-title">Áreas clínicas</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-urg)"></span>Urgencias</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-uci)"></span>UCI</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-qui)"></span>Quirófano</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-ima)"></span>Imagenología</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-lab)"></span>Laboratorio</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-reh)"></span>Rehabilitación</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-far)"></span>Farmacia</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-ped)"></span>Pediatría</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-con)"></span>Consulta externa</div>
+      </div>
+
+      <div class="legend-group">
+        <div class="legend-title">Apoyo y mecánica</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-man)"></span>Mantenimiento</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-evt)"></span>(E) Evento</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-opo)"></span>(O) Oportunidad</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-nor)"></span>(N) Normativa</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--c-tes)"></span>(T) Tesorería</div>
+      </div>
+    </aside>
+
+    <div class="board-wrap">
+      <svg class="board" viewBox="-110 -110 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tablero circular de 20 casillas">
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <g id="cells"></g>
+        <g id="hub">
+          <circle class="hub-outer" cx="0" cy="0" r="48"/>
+          <circle class="hub-inner" cx="0" cy="0" r="43"/>
+          <text class="hub-title" x="0" y="-6" text-anchor="middle" font-size="10">BioCapital</text>
+          <text class="hub-sub" x="0" y="6" text-anchor="middle" font-size="7">Hospital</text>
+          <text class="hub-tag" x="0" y="18" text-anchor="middle" font-size="3">GAMIFICADOS BSA</text>
+          <path d="M -22 32 Q 0 40 22 32" fill="none" stroke="var(--accent-coral)" stroke-width="0.8" marker-end="url(#arrow)"/>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-coral)"/>
+            </marker>
+          </defs>
+          <text x="0" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.8" fill="var(--ink-dim)" letter-spacing="0.1em">SENTIDO DE AVANCE</text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="panel info" aria-label="Detalle de casilla" id="info-panel">
+      <h2>Detalle de casilla</h2>
+      <div id="info-content" class="info-empty">
+        <strong>Interacción</strong>
+        Pasa el cursor sobre cualquier casilla para previsualizarla. Haz clic para fijar la selección y ver su mecánica completa, efectos posibles y cartas asociadas.
+      </div>
+    </aside>
+
+  </main>
+
+  <footer>
+    <div class="team">ARELLANO HERNÁNDEZ · SUÁREZ ARIAS — GAMIFICADOS BSA</div>
+    <div>CUCEI · UDG · INGENIERÍA BIOMÉDICA · GAMIFICACIÓN · ACT4</div>
+  </footer>
+
+</div>
+
+<script>
+const cellsData = [
+  { n:1,  name:"Urgencias",     short:"URG", glyph:"✚",  color:"var(--c-urg)", type:"area",
+    kicker:"Área clínica crítica", desc:"Zona de alta demanda y alta variabilidad. Los equipos aquí se degradan más rápido y las fallas tienen impacto inmediato en el IDB.",
+    mech:["<strong>Invertir</strong>: adquirir monitor multiparamétrico","<strong>MP</strong>: programa de mantenimiento preventivo","<strong>Riesgo</strong>: tasa de falla 1.5× el promedio"] },
+  { n:2,  name:"Evento",         short:"E",   glyph:"⚡", color:"var(--c-evt)", type:"evt",
+    kicker:"Casilla de evento", desc:"Roba una carta del mazo de Contingencia. Los efectos aplican de inmediato: recalls, hackeos, sobredemanda o corte eléctrico.",
+    mech:["Roba 1 carta de Evento","Aplica efecto sin opción de rechazo","12 cartas totales en el mazo"] },
+  { n:3,  name:"UCI",             short:"UCI", glyph:"♥",  color:"var(--c-uci)", type:"area",
+    kicker:"Terapia intensiva", desc:"Equipos de soporte vital. Cualquier falla aquí dispara un incidente adverso automático si no se atiende en el mismo turno.",
+    mech:["Ventilador, monitor, bomba de infusión","<strong>Falla crítica</strong>: −10 IDB","Prioridad en asignación de MP"] },
+  { n:4,  name:"Oportunidad",     short:"O",   glyph:"★",  color:"var(--c-opo)", type:"opo",
+    kicker:"Casilla de oportunidad", desc:"Roba una carta del mazo de Oportunidad. Beneficios que pueden ser trampa: donaciones con letra pequeña, becas, convenios universitarios.",
+    mech:["Roba 1 carta de Oportunidad","Algunos efectos exigen inversión previa","8 cartas totales en el mazo"] },
+  { n:5,  name:"Imagenología",   short:"IMG", glyph:"☢",  color:"var(--c-ima)", type:"area",
+    kicker:"Tecnología de alto costo", desc:"Equipos caros y complejos: rayos X, TAC, resonancia. Inversión alta, pero ingreso por estudio superior al promedio.",
+    mech:["<strong>Inversión</strong>: alta barrera de entrada","<strong>Ingreso</strong>: 1.8× el promedio","Certificación obligatoria (NOM-229)"] },
+  { n:6,  name:"Tesorería",       short:"T",   glyph:"$",  color:"var(--c-tes)", type:"tes",
+    kicker:"Casilla de tesorería", desc:"Recibe ingreso por la jornada en curso según pacientes atendidos y equipos en estado Óptimo. También activa posibles convocatorias.",
+    mech:["Ingreso proporcional al IDB actual","Posible activación de convocatoria","Bonificación por logros activos"] },
+  { n:7,  name:"Laboratorio",    short:"LAB", glyph:"⚗",  color:"var(--c-lab)", type:"area",
+    kicker:"Diagnóstico clínico", desc:"Alto flujo de muestras, equipos de mediana complejidad pero con alta carga de uso diaria. Gestión de reactivos crítica.",
+    mech:["Analizadores hematológicos, bioquímicos","Consumibles como costo fijo","Flujo constante de pacientes"] },
+  { n:8,  name:"Evento",          short:"E",   glyph:"⚡", color:"var(--c-evt)", type:"evt",
+    kicker:"Casilla de evento", desc:"Segunda casilla de evento del tablero. Incrementa la probabilidad de enfrentar contingencias durante la jornada.",
+    mech:["Roba 1 carta de Evento","Aplica efecto sin opción de rechazo","Refuerza la presión táctica"] },
+  { n:9,  name:"Quirófano",      short:"QRF", glyph:"✜",  color:"var(--c-qui)", type:"area",
+    kicker:"Procedimientos programados", desc:"Máxima densidad de equipos especializados por m². Una falla cancela cirugías y dispara pérdidas cruzadas en múltiples áreas.",
+    mech:["Mesa, lámparas, torre laparoscópica","<strong>Cancelación</strong>: −8 IDB y pérdida de ingreso","Exige MP preventivo semanal"] },
+  { n:10, name:"Normativa",       short:"N",   glyph:"§",  color:"var(--c-nor)", type:"nor",
+    kicker:"Casilla de normativa", desc:"Roba una carta del mazo de Normativa. Auditorías, certificaciones y verificaciones regulatorias (COFEPRIS, NOM-016, NMX).",
+    mech:["Roba 1 carta de Normativa","Cumplimiento verifica historial de MP","8 cartas totales en el mazo"] },
+  { n:11, name:"Rehabilitación", short:"REH", glyph:"↯",  color:"var(--c-reh)", type:"area",
+    kicker:"Rehabilitación y terapia", desc:"Equipos de baja complejidad pero alto volumen. Buen retorno en IDB por paciente atendido, bajo riesgo.",
+    mech:["Ultrasonido terapéutico, electroterapia","Costos operativos reducidos","Ideal para jugadores defensivos"] },
+  { n:12, name:"Evento",          short:"E",   glyph:"⚡", color:"var(--c-evt)", type:"evt",
+    kicker:"Casilla de evento", desc:"Tercera casilla de evento. En jornadas 3, 6 y 9 puede combinarse con una carta de Crisis Global para amplificar el efecto.",
+    mech:["Roba 1 carta de Evento","Posible combo con Crisis Global","Multiplica tensión en jornadas clave"] },
+  { n:13, name:"Mantenimiento",   short:"MTN", glyph:"⚙",  color:"var(--c-man)", type:"area",
+    kicker:"Taller biomédico", desc:"Área de apoyo. Permite convertir presupuesto en mantenimiento correctivo rápido para cualquier jugador a tarifa preferente.",
+    mech:["<strong>Correctivo urgente</strong>: 0.7× costo","Disponible para cualquier jugador","Genera ingreso cruzado"] },
+  { n:14, name:"Oportunidad",     short:"O",   glyph:"★",  color:"var(--c-opo)", type:"opo",
+    kicker:"Casilla de oportunidad", desc:"Segunda casilla de oportunidad. Las cartas raras desbloqueadas por logros tienen mayor probabilidad de aparecer aquí.",
+    mech:["Roba 1 carta de Oportunidad","Mayor probabilidad de cartas raras","Recompensa progreso táctico"] },
+  { n:15, name:"Farmacia",       short:"FAR", glyph:"℞",  color:"var(--c-far)", type:"area",
+    kicker:"Insumos y medicamentos", desc:"Flujo continuo de consumo. No requiere equipos pero sí gestión de inventario. Riesgo regulatorio medio por caducidades.",
+    mech:["Sin equipos médicos","<strong>Riesgo</strong>: caducidad = pérdida directa","Flujo monetario constante"] },
+  { n:16, name:"Tesorería",       short:"T",   glyph:"$",  color:"var(--c-tes)", type:"tes",
+    kicker:"Casilla de tesorería", desc:"Segunda casilla de tesorería. Cierre parcial de jornada con posibilidad de bonificación por desempeño acumulado.",
+    mech:["Ingreso adicional por jornada","Bonificación por logros recientes","Soporte para recuperación de quiebra parcial"] },
+  { n:17, name:"Pediatría",      short:"PED", glyph:"◉",  color:"var(--c-ped)", type:"area",
+    kicker:"Atención pediátrica", desc:"Equipos específicos con estándares reforzados. Incidentes penalizan doble en IDB por la vulnerabilidad del paciente.",
+    mech:["Incubadoras, fototerapia, bilirrubinómetros","<strong>Incidente</strong>: −20 IDB (doble penalización)","Certificación reforzada exigida"] },
+  { n:18, name:"Normativa",       short:"N",   glyph:"§",  color:"var(--c-nor)", type:"nor",
+    kicker:"Casilla de normativa", desc:"Segunda casilla de normativa. Aumenta la presión de cumplimiento en la segunda mitad de la partida.",
+    mech:["Roba 1 carta de Normativa","Refuerza auditorías continuas","Incentiva MP programado"] },
+  { n:19, name:"Consulta",       short:"CON", glyph:"◎",  color:"var(--c-con)", type:"area",
+    kicker:"Consulta externa", desc:"Alto volumen, baja complejidad. Pequeños equipos diagnósticos y gran flujo de pacientes. Motor estable de IDB.",
+    mech:["Estetoscopios digitales, ECG ambulatorio","<strong>Flujo</strong>: pacientes elevados por jornada","Base para estrategias defensivas"] },
+  { n:20, name:"Oportunidad",     short:"O",   glyph:"★",  color:"var(--c-opo)", type:"opo",
+    kicker:"Casilla de oportunidad", desc:"Última casilla del recorrido. Cierra la jornada con opción de bonificación si se entra con IDB positivo acumulado.",
+    mech:["Roba 1 carta de Oportunidad","Bonificación si IDB ≥ 70","Último tiro antes de cerrar jornada"] }
+];
+
+const typeMeta = {
+  area: { tag: "Área del hospital", cartas: "Inversión, MP, correctivo, personal" },
+  evt:  { tag: "Casilla mecánica · Evento",       cartas: "Recall · Hackeo · Sobredemanda · Corte" },
+  opo:  { tag: "Casilla mecánica · Oportunidad",  cartas: "Donación · Beca · Convenio · Reserva" },
+  nor:  { tag: "Casilla mecánica · Normativa",    cartas: "COFEPRIS · NOM-016 · NMX-CC-9001" },
+  tes:  { tag: "Casilla mecánica · Tesorería",    cartas: "Ingreso · Bonificación · Convocatoria" }
+};
+
+const N = 20;
+const R_OUT = 95;
+const R_IN = 55;
+const cellsGroup = document.getElementById('cells');
+
+cellsData.forEach((c, i) => {
+  const a1 = (90 - (i) * 360 / N) * Math.PI / 180;
+  const a2 = (90 - (i + 1) * 360 / N) * Math.PI / 180;
+  const aMid = (a1 + a2) / 2;
+
+  const p1 = { x: Math.cos(a1) * R_IN, y: -Math.sin(a1) * R_IN };
+  const p2 = { x: Math.cos(a1) * R_OUT, y: -Math.sin(a1) * R_OUT };
+  const p3 = { x: Math.cos(a2) * R_OUT, y: -Math.sin(a2) * R_OUT };
+  const p4 = { x: Math.cos(a2) * R_IN, y: -Math.sin(a2) * R_IN };
+
+  const path = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y} A ${R_OUT} ${R_OUT} 0 0 0 ${p3.x} ${p3.y} L ${p4.x} ${p4.y} A ${R_IN} ${R_IN} 0 0 1 ${p1.x} ${p1.y} Z`;
+
+  const numR   = R_OUT - 5;
+  const glyphR = (R_IN + R_OUT) / 2 + 3;
+  const lblR   = R_IN + 6;
+
+  const nx = Math.cos(aMid) * numR;
+  const ny = -Math.sin(aMid) * numR;
+  const gx = Math.cos(aMid) * glyphR;
+  const gy = -Math.sin(aMid) * glyphR;
+  const lx = Math.cos(aMid) * lblR;
+  const ly = -Math.sin(aMid) * lblR;
+
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("class", "cell");
+  g.setAttribute("data-index", i);
+
+  const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  pathEl.setAttribute("d", path);
+  pathEl.setAttribute("fill", c.color);
+  pathEl.setAttribute("stroke", "#0a1420");
+  pathEl.setAttribute("stroke-width", "0.6");
+  g.appendChild(pathEl);
+
+  const numText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  numText.setAttribute("class", "cell-num");
+  numText.setAttribute("x", nx);
+  numText.setAttribute("y", ny);
+  numText.setAttribute("text-anchor", "middle");
+  numText.setAttribute("dominant-baseline", "middle");
+  numText.textContent = c.n;
+  g.appendChild(numText);
+
+  const glyph = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  glyph.setAttribute("class", "cell-glyph");
+  glyph.setAttribute("x", gx);
+  glyph.setAttribute("y", gy);
+  glyph.setAttribute("text-anchor", "middle");
+  glyph.setAttribute("dominant-baseline", "middle");
+  glyph.textContent = c.glyph;
+  g.appendChild(glyph);
+
+  const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  label.setAttribute("class", "cell-label");
+  label.setAttribute("x", lx);
+  label.setAttribute("y", ly);
+  label.setAttribute("text-anchor", "middle");
+  label.setAttribute("dominant-baseline", "middle");
+  label.textContent = c.short;
+  g.appendChild(label);
+
+  g.addEventListener('mouseenter', () => render(i, false));
+  g.addEventListener('click', () => {
+    document.querySelectorAll('.cell').forEach(el => el.classList.remove('active'));
+    g.classList.add('active');
+    render(i, true);
+  });
+
+  cellsGroup.appendChild(g);
+});
+
+function render(i, pinned) {
+  const c = cellsData[i];
+  const meta = typeMeta[c.type];
+  const panel = document.getElementById('info-content');
+  panel.className = '';
+  panel.innerHTML = `
+    <div class="info-header">
+      <div class="info-chip" style="background:${c.color}">${c.n}</div>
+      <div class="info-title-block">
+        <div class="kicker">${c.kicker}</div>
+        <h3>${c.name === 'E' ? 'Evento' : c.name === 'O' ? 'Oportunidad' : c.name === 'N' ? 'Normativa' : c.name === 'T' ? 'Tesorería' : c.name}</h3>
+      </div>
+    </div>
+    <div class="info-body">${c.desc}</div>
+    <div class="info-section">
+      <h4>Mecánica asociada</h4>
+      <ul>${c.mech.map(m => `<li>${m}</li>`).join('')}</ul>
+    </div>
+    <div class="info-section">
+      <h4>Tipo · Cartas</h4>
+      <ul>
+        <li><strong>${meta.tag}</strong></li>
+        <li>${meta.cartas}</li>
+      </ul>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
